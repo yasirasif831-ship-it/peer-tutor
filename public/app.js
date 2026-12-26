@@ -20,7 +20,9 @@ function onSubmit(id, url, done) {
 }
 
 if ($('#login')) {
-  onSubmit('#login', 'login', () => location.href = '/app.html');
+  // already logged in? skip the login page (also when the Back button restores it)
+  window.addEventListener('pageshow', async () => { if ((await fetch('/api/data')).ok) location.replace('/app.html'); });
+  onSubmit('#login', 'login', () => location.replace('/app.html'));
   document.querySelectorAll('.eye').forEach(b => b.onclick = () => b.previousElementSibling.type = b.previousElementSibling.type === 'password' ? 'text' : 'password');
   $('#adm').onchange = () => say('Admin selected. Enter your admin email and password.');
   $('#forgot').onclick = () => say('Ask your admin to reset your account.');
@@ -79,7 +81,7 @@ if ($('#login')) {
 
   document.onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'logout') { await call('logout', {}); location.href = '/'; }
+    if (b.id === 'logout') { await call('logout', {}); location.replace('/'); }
     if (b.dataset.tab) { tab = b.dataset.tab; query = ''; say(''); show(); }
     if (b.dataset.subject) { tab = 'Find Tutor'; query = b.dataset.subject; show(); }
     if (b.matches('.save')) { const r = b.closest('.item'); await send('classes/update', { id: r.dataset.id, status: r.querySelector('select').value, notes: r.querySelector('input').value }, 'Saved.'); }
@@ -100,4 +102,5 @@ if ($('#login')) {
     else if (tab === 'Find Tutor') $('#results').innerHTML = found();
   };
   load();
+  window.addEventListener('pageshow', e => { if (e.persisted) load(); });
 }
