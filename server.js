@@ -109,6 +109,7 @@ const server = http.createServer((req, res) => {
 });
 
 (async () => {
-  if (!(await db.list('users', 'role', 'admin')).length) await addUser('Admin', 'admin@demo.com', 'YourNewPassword', 'admin'); // first run only
+  const adminId = crypto.createHash('sha256').update('admin@demo.com').digest('hex');
+  if (!(await db.get('users', adminId))) await addUser('Admin', 'admin@demo.com', 'Admin123@', 'admin'); // first run only
   server.listen(process.env.PORT || 3000, '127.0.0.1', () => console.log(`Open http://localhost:${process.env.PORT || 3000}`));
 })().catch(e => { console.error('Could not connect to Firebase:', e.message); process.exit(1); });
