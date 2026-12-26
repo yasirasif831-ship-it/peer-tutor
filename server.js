@@ -99,7 +99,7 @@ const server = http.createServer((req, res) => {
     try {
       const token = /(?:^|; )sid=(\w+)/.exec(req.headers.cookie || '')?.[1];
       const u = sessions.has(token) && await db.get('users', sessions.get(token));
-      const me = u ? { id: u.id, name: u.name, role: u.role } : null;
+                  const me = u ? { id: u.id, name: u.name, email: u.email, role: u.role } : null;
       send(200, await api(`${req.method} ${url}`, JSON.parse(raw || '{}') || {}, me, res, token));
     } catch (e) {
       if (!e.status) console.error(e);
